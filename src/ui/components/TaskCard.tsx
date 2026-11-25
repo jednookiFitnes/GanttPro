@@ -21,7 +21,7 @@ import { openEditTaskModal } from '../modals/TaskFormModal';
 import { buildTaskContextMenuSections } from './taskContextMenu';
 import { i18n } from '../../i18n/i18n';
 import { Logger } from '../../utils/logger';
-import { extractFolderName, extractFullFolderPath, getPriorityBarColor } from '../../tasks/taskGrouper';
+import { extractFullFolderPath, extractProjectFolderName, getPriorityBarColor } from '../../tasks/taskGrouper';
 import { moveTaskToProject } from '../../tasks/taskProjectMover';
 import { ProjectSelectorPopover } from './ProjectSelectorDropdown';
 
@@ -269,7 +269,7 @@ export const TaskCard = memo(function TaskCard({ task, config, targetDate, onCli
 
 	const folder = useMemo(() => {
 		if (!config.showFolder) return null;
-		const folderName = extractFolderName(task.filePath);
+		const folderName = extractProjectFolderName(task.filePath, plugin.settings?.projectsFolderPath);
 		const isUnassigned = !folderName || folderName === 'Bez przypisania' || folderName === 'Katalog główny';
 
 		const label = isUnassigned ? '+ Przypisz projekt' : folderName;
@@ -289,7 +289,7 @@ export const TaskCard = memo(function TaskCard({ task, config, targetDate, onCli
 				<span className={TaskCardClasses.elements.folderName}>{label}</span>
 			</span>
 		);
-	}, [config.showFolder, task.filePath, handleFolderClick]);
+	}, [config.showFolder, task.filePath, plugin.settings?.projectsFolderPath, handleFolderClick]);
 
 	const fileLocation = config.showFileLocation ? (
 		<span className={TaskCardClasses.elements.file}>{`${task.fileName}:${task.lineNumber}`}</span>

@@ -105,6 +105,34 @@ export function extractFolderName(filePath?: string): string {
 }
 
 /**
+ * Wyciąga nazwę folderu projektu na podstawie ścieżki pliku i katalogu głównego projektów.
+ * Jeśli plik znajduje się w podfolderze projektu (np. `<projectsFolderPath>/<Projekt>/Spotkania/notatka.md`),
+ * zwraca `<Projekt>` zamiast bezpośredniego podfolderu (`Spotkania`).
+ */
+export function extractProjectFolderName(filePath?: string, projectsFolderPath?: string): string {
+	if (!filePath || filePath === 'Bez przypisania' || filePath === 'Katalog główny') {
+		return filePath || 'Katalog główny';
+	}
+
+	const normalizedFile = filePath.replace(/\\/g, '/').replace(/^\/+/, '');
+	const rootPath = (projectsFolderPath || '11 - Notes - Trinitec Projekty')
+		.trim()
+		.replace(/\\/g, '/')
+		.replace(/^\/+|\/+$/g, '');
+
+	if (rootPath && normalizedFile.startsWith(`${rootPath}/`)) {
+		const relative = normalizedFile.slice(rootPath.length + 1);
+		const parts = relative.split('/').filter((p) => p.length > 0);
+		// Pierwszy segment to folder projektu, o ile plik nie leży bezpośrednio w rootPath (wtedy parts.length === 1 i kończy się na .md)
+		if (parts.length >= 2) {
+			return parts[0];
+		}
+	}
+
+	return extractLastFolderName(filePath);
+}
+
+/**
  * Grupuje zadania Gantta i zwraca wiersze do wyświetlenia uwzględniając zwijanie
  */
 export function groupGanttTasks(
