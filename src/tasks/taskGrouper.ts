@@ -73,38 +73,78 @@ export function getPriorityBarColor(priority?: string): string {
 export type BarColorMode = 'priority' | 'project';
 
 const PROJECT_BAR_PALETTE = [
-	'#3b82f6', // Blue
-	'#8b5cf6', // Violet
-	'#ec4899', // Pink
-	'#f43f5e', // Rose
-	'#f97316', // Orange
+	'#2563eb', // Blue
+	'#ea580c', // Orange
+	'#059669', // Emerald
+	'#e11d48', // Rose
+	'#7c3aed', // Violet
+	'#0891b2', // Cyan
 	'#d97706', // Amber
-	'#10b981', // Emerald
-	'#14b8a6', // Teal
-	'#06b6d4', // Cyan
-	'#6366f1', // Indigo
-	'#d946ef', // Fuchsia
+	'#db2777', // Pink
+	'#4f46e5', // Indigo
 	'#65a30d', // Lime
+	'#0d9488', // Teal
+	'#c026d3', // Fuchsia
+	'#dc2626', // Red
+	'#0284c7', // Sky
+	'#9333ea', // Purple
+	'#ca8a04', // Yellow-Gold
+	'#16a34a', // Green
+	'#be185d', // Deep Pink
+	'#1d4ed8', // Royal Blue
+	'#b45309', // Copper
 ] as const;
 
 const UNASSIGNED_PROJECT_COLOR = '#64748b';
 
+const projectColorRegistry = new Map<string, string>();
+
+function colorForProjectIndex(index: number): string {
+	if (index < PROJECT_BAR_PALETTE.length) {
+		return PROJECT_BAR_PALETTE[index];
+	}
+	// Złoty kąt (137.508°) gwarantuje maksymalną separację odcieni dla dowolnej liczby projektów
+	const hue = Math.round((index * 137.508) % 360);
+	const lightness = index % 2 === 0 ? 40 : 48;
+	return `hsl(${hue}, 68%, ${lightness}%)`;
+}
+
 /**
- * Zwraca deterministyczny kolor paska zadania na podstawie nazwy projektu (folderu).
+ * Synchronizuje bezkolizyjną mapę kolorów dla wszystkich unikalnych projektów (posortowanych alfabetycznie).
+ * Gwarantuje, że każdy projekt ma inny, stabilny kolor.
+ */
+export function syncProjectColors(
+	tasks: ReadonlyArray<{ filePath?: string }>,
+	projectsFolderPath?: string
+): void {
+	const names = new Set<string>();
+	for (const t of tasks) {
+		const name = extractProjectFolderName(t.filePath, projectsFolderPath);
+		if (name && name !== 'Bez przypisania' && name !== 'Katalog główny') {
+			names.add(name);
+		}
+	}
+	const sorted = Array.from(names).sort((a, b) => a.localeCompare(b));
+	projectColorRegistry.clear();
+	sorted.forEach((name, idx) => {
+		projectColorRegistry.set(name, colorForProjectIndex(idx));
+	});
+}
+
+/**
+ * Zwraca unikalny, bezkolizyjny kolor paska zadania na podstawie nazwy projektu (folderu).
  */
 export function getProjectBarColor(filePath?: string, projectsFolderPath?: string): string {
 	const projectName = extractProjectFolderName(filePath, projectsFolderPath);
 	if (!projectName || projectName === 'Bez przypisania' || projectName === 'Katalog główny') {
 		return UNASSIGNED_PROJECT_COLOR;
 	}
-	// FNV-1a 32-bit hash dla równomiernego i deterministycznego rozkładu kolorów
-	let hash = 2166136261;
-	for (let i = 0; i < projectName.length; i++) {
-		hash ^= projectName.charCodeAt(i);
-		hash = Math.imul(hash, 16777619);
-	}
-	const index = (hash >>> 0) % PROJECT_BAR_PALETTE.length;
-	return PROJECT_BAR_PALETTE[index];
+	const existing = projectColorRegistry.get(projectName);
+	if (existing) return existing;
+
+	const nextColor = colorForProjectIndex(projectColorRegistry.size);
+	projectColorRegistry.set(projectName, nextColor);
+	return nextColor;
 }
 
 /**

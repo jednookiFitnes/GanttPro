@@ -1,4 +1,4 @@
-import { extractProjectFolderName, getProjectBarColor, getTaskBarColor } from '../taskGrouper';
+import { extractProjectFolderName, getProjectBarColor, getTaskBarColor, syncProjectColors } from '../taskGrouper';
 
 describe('extractProjectFolderName', () => {
 	const defaultRoot = '11 - Notes - Trinitec Projekty';
@@ -43,6 +43,15 @@ describe('getProjectBarColor & getTaskBarColor', () => {
 	it('zwraca neutralny kolor dla zadań bez projektu', () => {
 		expect(getProjectBarColor(undefined, defaultRoot)).toBe('#64748b');
 		expect(getProjectBarColor('notatka.md', defaultRoot)).toBe('#64748b');
+	});
+
+	it('gwarantuje unikalny kolor dla każdego projektu bez kolizji (również >20 projektów)', () => {
+		const fakeTasks = Array.from({ length: 25 }, (_, i) => ({
+			filePath: `${defaultRoot}/26-${String(i + 1).padStart(3, '0')} - Projekt ${i + 1}/Taski.md`,
+		}));
+		syncProjectColors(fakeTasks, defaultRoot);
+		const colors = fakeTasks.map((t) => getProjectBarColor(t.filePath, defaultRoot));
+		expect(new Set(colors).size).toBe(25);
 	});
 
 	it('przełącza kolorowanie między priority, project i stanem completed', () => {

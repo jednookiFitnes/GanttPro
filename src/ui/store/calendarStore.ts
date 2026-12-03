@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { syncProjectColors } from '../../tasks/taskGrouper';
 import type {
 	CalendarViewType,
 	GCTask,
@@ -162,6 +163,7 @@ export const useCalendarStore = create<CalendarStoreState>((set) => ({
 			// 第二次传入的数组引用相同（L1 缓存）——直接跳过，
 			// 避免 updateSeq 重复自增引发二次重渲染
 			if (tasks === s.tasks && filePath === s.changedFilePath) return s;
+			syncProjectColors(tasks);
 			// 任务集刷新时同步剔除失效标签（幽灵标签隐形筛选的根治）
 			return {
 				tasks,
