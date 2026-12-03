@@ -86,6 +86,14 @@ export function DailyTimelinePanel(): JSX.Element {
 	const tasks = useCalendarStore((s) => s.tasks);
 	const refreshTasks = useCalendarStore((s) => s.refreshTasks);
 	const barColorMode = useCalendarStore((s) => s.barColorMode);
+	const setBarColorMode = useCalendarStore((s) => s.setBarColorMode);
+
+	const toggleBarColorMode = useCallback(() => {
+		const next = barColorMode === 'project' ? 'priority' : 'project';
+		setBarColorMode(next);
+		plugin.settings.barColorMode = next;
+		void plugin.saveSettings();
+	}, [barColorMode, setBarColorMode, plugin]);
 
 	/** 手动选定的日期；null = 跟随"今天"（默认态，时钟跨天后自动前进） */
 	const [pickedDate, setPickedDate] = useState<Date | null>(null);
@@ -443,6 +451,17 @@ export function DailyTimelinePanel(): JSX.Element {
 				)}
 
 				<div style={{ flex: 1 }} />
+
+				<button
+					type="button"
+					className={`clickable-icon${barColorMode === 'project' ? ' has-active-filter' : ''}`}
+					title={barColorMode === 'project'
+						? 'Kolory pasków: Projekt (kliknij, aby przełączyć na Priorytet)'
+						: 'Kolory pasków: Priorytet (kliknij, aby przełączyć na Projekt)'}
+					onClick={toggleBarColorMode}
+				>
+					<Icon icon="palette" />
+				</button>
 
 				<button
 					type="button"

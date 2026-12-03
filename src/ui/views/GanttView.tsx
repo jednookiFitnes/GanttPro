@@ -43,6 +43,7 @@ export function GanttView(): JSX.Element {
 	const filter = useCalendarStore((s) => selectViewFilter(s, 'gantt'));
 	const ganttScroll = useCalendarStore((s) => s.ganttScroll);
 	const ganttGroupBy = useCalendarStore((s) => s.ganttGroupBy);
+	const barColorMode = useCalendarStore((s) => s.barColorMode);
 	const refreshTasks = useCalendarStore((s) => s.refreshTasks);
 
 	const startField = plugin.settings.ganttStartField;
@@ -229,7 +230,7 @@ export function GanttView(): JSX.Element {
 		if (engine && readyRef.current) {
 			engine.updateConfig({ group_by: ganttGroupBy });
 		}
-	}, [ganttGroupBy]);
+	}, [ganttGroupBy, barColorMode]);
 
 	useEffect(() => {
 		const engine = engineRef.current;

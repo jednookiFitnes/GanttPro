@@ -390,6 +390,15 @@
 .gc-month-view__span-bar.priority-normal .gc-task-card--timeline,
 .gc-month-view__tasks .gc-task-card--timeline.priority-normal {
 	background-color: var(--priority-normal-color, #3b82f6);
+}
+
+.gc-task-card--timeline.color-mode-project,
+.gc-day-canvas__block.color-mode-project .gc-task-card--timeline,
+.gc-week-view__time-block.color-mode-project .gc-task-card--timeline,
+.gc-month-view__span-bar.color-mode-project .gc-task-card--timeline,
+.gc-month-view__tasks .gc-task-card--timeline.color-mode-project {
+	background-color: var(--priority-bar-color, #3b82f6);
+	color: #ffffff;
 	color: #ffffff;
 }
 
