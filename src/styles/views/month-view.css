@@ -310,6 +310,45 @@ body.gc-is-phone .gc-month-view__task-more {
 	font-size: 9px;
 }
 
+/* Tryb dwuwierszowy dla komórek dnia, w których jest wolne miejsce (≤ 3 elementy) */
+.gc-month-view__tasks--roomy .gc-task-card--timeline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	align-content: flex-start;
+	height: auto;
+	min-height: 36px;
+	padding: 3px 6px;
+	gap: 2px 4px;
+	border-radius: 4px;
+}
+
+.gc-month-view__tasks--roomy .gc-task-card--timeline .gc-task-card__folder {
+	order: 1;
+	flex: 0 1 auto;
+	max-width: calc(100% - 20px);
+	font-size: 10px;
+	padding: 1px 5px;
+}
+
+.gc-month-view__tasks--roomy .gc-task-card--timeline .gc-task-card__checkbox {
+	order: 2;
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
+.gc-month-view__tasks--roomy .gc-task-card--timeline .gc-task-card__text {
+	order: 3;
+	flex: 1 0 100%;
+	white-space: normal;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	line-height: 1.25;
+	font-size: 11px;
+}
+
 .gc-month-view__span-bar--continues-before {
 	border-top-left-radius: 0;
 	border-bottom-left-radius: 0;

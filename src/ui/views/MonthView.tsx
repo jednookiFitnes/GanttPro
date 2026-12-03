@@ -345,7 +345,7 @@ export function MonthView(): JSX.Element {
 										) : null}
 										{lunarEl}
 									</div>
-									<div className={MonthViewClasses.elements.tasks} style={{ paddingTop: `${stripH}px` }}>
+									<div className={`${MonthViewClasses.elements.tasks}${displayTasks.length + (weekModel?.spanLaneCount ?? 0) <= 3 ? ' gc-month-view__tasks--roomy' : ''}`} style={{ paddingTop: `${stripH}px` }}>
 										{displayTasks.map((t) => (
 											<TaskCard
 												key={taskKey(t)}
