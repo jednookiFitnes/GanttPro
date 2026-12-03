@@ -66,6 +66,9 @@ export default class GanttCalendarPlugin extends Plugin {
 		if (this.settings.sidebarTaskGroupBy) {
 			useCalendarStore.getState().setSidebarTaskGroupBy(this.settings.sidebarTaskGroupBy);
 		}
+		if (this.settings.barColorMode) {
+			useCalendarStore.getState().setBarColorMode(this.settings.barColorMode);
+		}
 		this.viewFiltersUnsubscribe = useCalendarStore.subscribe((state, prev) => {
 			if (state.viewFilters === prev.viewFilters) return;
 			this.settings.viewFilters = state.viewFilters;

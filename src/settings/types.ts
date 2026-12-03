@@ -101,6 +101,8 @@ export interface GanttCalendarSettings {
 	monthViewShowTags: boolean;
 	monthViewShowPriority: boolean;
 		monthViewShowTicktick: boolean;
+	monthViewShowFolder?: boolean;
+	barColorMode?: 'priority' | 'project';
 
 	// YearView 状态
 	yearViewSelectedTags: string[];

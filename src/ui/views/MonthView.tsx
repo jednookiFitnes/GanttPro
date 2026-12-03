@@ -19,7 +19,7 @@ import { MOTION, easeOutTransition } from '../motion';
 import { generateVirtualInstances } from '../../tasks/virtualTaskGenerator';
 import { buildMonthTimelineModel, getTaskInterval, clampSingleFieldWrite } from './week/timelineModel';
 import { sortTasks } from '../../tasks/taskSorter';
-import { getPriorityBarColor } from '../../tasks/taskGrouper';
+import { getTaskBarColor } from '../../tasks/taskGrouper';
 import { i18n } from '../../i18n/i18n';
 import { Logger } from '../../utils/logger';
 import type { DateFieldType } from '../../settings/types';
@@ -56,6 +56,7 @@ export function MonthView(): JSX.Element {
 	const setCurrentDate = useCalendarStore((s) => s.setCurrentDate);
 	const setViewType = useCalendarStore((s) => s.setViewType);
 	const refreshTasks = useCalendarStore((s) => s.refreshTasks);
+	const barColorMode = useCalendarStore((s) => s.barColorMode);
 	// 稳定回调：TaskCard 已 memo，内联箭头函数会使 memo 失效
 	const handleCardRefresh = useCallback(() => refreshTasks(), [refreshTasks]);
 
@@ -102,6 +103,7 @@ export function MonthView(): JSX.Element {
 		showTags: plugin.settings.monthViewShowTags,
 		showPriority: plugin.settings.monthViewShowPriority,
 		showTicktick: plugin.settings.monthViewShowTicktick,
+		showFolder: plugin.settings.monthViewShowFolder ?? true,
 	}), [plugin.settings]);
 
 	const monthData = useMemo(() => {
@@ -246,10 +248,11 @@ export function MonthView(): JSX.Element {
 							style={{ gridRow: `${weekRow}`, gridColumn: '2 / -1', marginTop: `${SPAN_HEADER_OFFSET_PX}px`, height: `${stripH}px`, maxHeight: `calc(100% - ${SPAN_HEADER_OFFSET_PX}px)` }}
 						>
 							{(weekModel?.spanBars ?? []).map((bar) => {
-								const priorityColor = bar.task.completed
-									? 'var(--gc-task-completed, #52c41a)'
-									: getPriorityBarColor(bar.task.priority);
-								const priorityCls = `priority-${(bar.task.priority || 'normal').toLowerCase()}`;
+								const barColors = getTaskBarColor(bar.task, barColorMode, plugin.settings.projectsFolderPath);
+								const priorityColor = barColors.bg;
+								const priorityCls = barColorMode === 'priority'
+									? `priority-${(bar.task.priority || 'normal').toLowerCase()}`
+									: 'color-mode-project';
 								const completedCls = bar.task.completed ? 'is-completed' : '';
 								return (
 									<div

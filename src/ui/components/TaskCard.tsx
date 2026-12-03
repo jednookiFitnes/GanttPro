@@ -21,7 +21,8 @@ import { openEditTaskModal } from '../modals/TaskFormModal';
 import { buildTaskContextMenuSections } from './taskContextMenu';
 import { i18n } from '../../i18n/i18n';
 import { Logger } from '../../utils/logger';
-import { extractFullFolderPath, extractProjectFolderName, getPriorityBarColor } from '../../tasks/taskGrouper';
+import { extractFullFolderPath, extractProjectFolderName, getTaskBarColor } from '../../tasks/taskGrouper';
+import { useCalendarStore } from '../store/calendarStore';
 import { moveTaskToProject } from '../../tasks/taskProjectMover';
 import { ProjectSelectorPopover } from './ProjectSelectorDropdown';
 
@@ -70,6 +71,7 @@ export const TaskCard = memo(function TaskCard({ task, config, targetDate, onCli
 	const app = useApp();
 	const virtual = isVirtualTask(task);
 	const tooltip = useTaskTooltip();
+	const barColorMode = useCalendarStore((s) => s.barColorMode);
 	const [projectPopoverAnchor, setProjectPopoverAnchor] = useState<DOMRect | null>(null);
 
 	// ===== 类名组装 =====
@@ -80,7 +82,9 @@ export const TaskCard = memo(function TaskCard({ task, config, targetDate, onCli
 		if (mod) list.push(mod);
 		if (config.variant === 'timeline') {
 			list.push(TaskCardClasses.modifiers.timeline);
-			list.push(`priority-${(task.priority || 'normal').toLowerCase()}`);
+			list.push(barColorMode === 'priority'
+				? `priority-${(task.priority || 'normal').toLowerCase()}`
+				: 'color-mode-project');
 		}
 		if (config.compact) list.push(TaskCardClasses.modifiers.compact);
 		if (virtual) list.push(TaskCardClasses.modifiers.virtual);
@@ -89,19 +93,16 @@ export const TaskCard = memo(function TaskCard({ task, config, targetDate, onCli
 		// 有任务状态（含已完成）时添加 task-with-status，激活 CSS 变量卡片着色
 		if (task.status && config.variant !== 'timeline') list.push('task-with-status');
 		return list;
-	}, [config.viewModifier, config.variant, config.compact, virtual, task.repeat, task.completed, task.status, task.priority]);
+	}, [config.viewModifier, config.variant, config.compact, virtual, task.repeat, task.completed, task.status, task.priority, barColorMode]);
 
 	// ===== 状态 / 优先级颜色 =====
 	const style = useMemo<CSSProperties | undefined>(() => {
 		if (config.variant === 'timeline') {
-			const priorityColor = task.completed
-				? 'var(--gc-task-completed, #52c41a)'
-				: getPriorityBarColor(task.priority);
-			const isMedium = !task.completed && (task.priority || '').toLowerCase() === 'medium';
+			const barColors = getTaskBarColor(task, barColorMode, plugin.settings?.projectsFolderPath);
 			return {
-				'--task-bg-color': priorityColor,
-				'--priority-bar-color': priorityColor,
-				'--task-text-color': isMedium ? '#18181b' : '#ffffff',
+				'--task-bg-color': barColors.bg,
+				'--priority-bar-color': barColors.bg,
+				'--task-text-color': barColors.text,
 			} as CSSProperties;
 		}
 
@@ -113,7 +114,7 @@ export const TaskCard = memo(function TaskCard({ task, config, targetDate, onCli
 			'--task-bg-color': colors.bg,
 			'--task-text-color': colors.text,
 		} as CSSProperties;
-	}, [config.variant, task.completed, task.priority, task.status, plugin.settings]);
+	}, [config.variant, task.completed, task.priority, task.filePath, task.status, barColorMode, plugin.settings]);
 
 	// ===== 富文本描述 =====
 	const description = useMemo(() => {

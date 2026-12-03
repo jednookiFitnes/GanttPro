@@ -15,7 +15,8 @@ import { updateTaskProperties } from '../../../tasks/taskUpdater';
 import { isVirtualTask } from '../../../tasks/virtualTaskGenerator';
 import type { TaskUpdates } from '../../../tasks/taskSerializer';
 import { openCreateTaskModal } from '../../modals/TaskFormModal';
-import { getPriorityBarColor } from '../../../tasks/taskGrouper';
+import { getTaskBarColor } from '../../../tasks/taskGrouper';
+import { useCalendarStore } from '../../store/calendarStore';
 import { i18n } from '../../../i18n/i18n';
 import { Logger } from '../../../utils/logger';
 import {
@@ -115,6 +116,7 @@ export function WeekTimelineGrid({
 	onSwipe,
 }: WeekTimelineGridProps): JSX.Element {
 	const plugin = usePlugin();
+	const barColorMode = useCalendarStore((s) => s.barColorMode);
 	const app = useApp();
 	const tooltip = useTaskTooltip();
 
@@ -692,6 +694,7 @@ function DayColumn({
 	isCollapsed,
 }: DayColumnProps): JSX.Element {
 	const plugin = usePlugin();
+	const barColorMode = useCalendarStore((s) => s.barColorMode);
 	const vacation = plugin.vacationService?.getVacation(day.date);
 	const colRef = useRef<HTMLDivElement | null>(null);
 	const ghostRef = useRef<HTMLDivElement | null>(null);
@@ -1071,13 +1074,11 @@ function DayColumn({
 					durationMin < 20 ? 'gc-week-view__time-block--tiny' : '',
 					isOverlapped ? 'gc-week-view__time-block--cascade' : '',
 					isOverlapped ? 'gc-week-view__time-block--overlapped' : '',
-					`priority-${(block.task.priority || 'normal').toLowerCase()}`,
+					barColorMode === 'priority' ? `priority-${(block.task.priority || 'normal').toLowerCase()}` : 'color-mode-project',
 					block.task.completed ? 'is-completed' : '',
 				].filter(Boolean).join(' ');
 
-				const priorityColor = block.task.completed
-					? 'var(--gc-task-completed, #52c41a)'
-					: getPriorityBarColor(block.task.priority);
+				const priorityColor = getTaskBarColor(block.task, barColorMode, plugin.settings.projectsFolderPath).bg;
 
 				const style: CSSProperties = {
 					top: `${minutesToPx(seg.startMin)}px`,

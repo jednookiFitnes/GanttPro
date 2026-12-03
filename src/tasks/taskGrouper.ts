@@ -70,6 +70,64 @@ export function getPriorityBarColor(priority?: string): string {
 	}
 }
 
+export type BarColorMode = 'priority' | 'project';
+
+const PROJECT_BAR_PALETTE = [
+	'#3b82f6', // Blue
+	'#8b5cf6', // Violet
+	'#ec4899', // Pink
+	'#f43f5e', // Rose
+	'#f97316', // Orange
+	'#d97706', // Amber
+	'#10b981', // Emerald
+	'#14b8a6', // Teal
+	'#06b6d4', // Cyan
+	'#6366f1', // Indigo
+	'#d946ef', // Fuchsia
+	'#65a30d', // Lime
+] as const;
+
+const UNASSIGNED_PROJECT_COLOR = '#64748b';
+
+/**
+ * Zwraca deterministyczny kolor paska zadania na podstawie nazwy projektu (folderu).
+ */
+export function getProjectBarColor(filePath?: string, projectsFolderPath?: string): string {
+	const projectName = extractProjectFolderName(filePath, projectsFolderPath);
+	if (!projectName || projectName === 'Bez przypisania' || projectName === 'Katalog główny') {
+		return UNASSIGNED_PROJECT_COLOR;
+	}
+	// FNV-1a 32-bit hash dla równomiernego i deterministycznego rozkładu kolorów
+	let hash = 2166136261;
+	for (let i = 0; i < projectName.length; i++) {
+		hash ^= projectName.charCodeAt(i);
+		hash = Math.imul(hash, 16777619);
+	}
+	const index = (hash >>> 0) % PROJECT_BAR_PALETTE.length;
+	return PROJECT_BAR_PALETTE[index];
+}
+
+/**
+ * Zwraca kolor tła i tekstu paska zadania zależnie od trybu kolorowania ('priority' | 'project').
+ */
+export function getTaskBarColor(
+	task: { priority?: string; filePath?: string; completed?: boolean },
+	colorMode: BarColorMode = 'priority',
+	projectsFolderPath?: string
+): { bg: string; text: string } {
+	if (task.completed) {
+		return { bg: 'var(--gc-task-completed, #52c41a)', text: '#ffffff' };
+	}
+	if (colorMode === 'project') {
+		return { bg: getProjectBarColor(task.filePath, projectsFolderPath), text: '#ffffff' };
+	}
+	const isMedium = (task.priority || '').toLowerCase() === 'medium';
+	return {
+		bg: getPriorityBarColor(task.priority),
+		text: isMedium ? '#18181b' : '#ffffff',
+	};
+}
+
 /**
  * Wyciąga pełną ścieżkę folderu z filePath zadania
  */

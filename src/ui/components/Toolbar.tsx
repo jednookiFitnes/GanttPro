@@ -48,6 +48,15 @@ export function ToolbarBar(): JSX.Element {
 	const setGanttGroupBy = useCalendarStore((s) => s.setGanttGroupBy);
 	const taskViewGroupBy = useCalendarStore((s) => s.taskViewGroupBy);
 	const setTaskViewGroupBy = useCalendarStore((s) => s.setTaskViewGroupBy);
+	const barColorMode = useCalendarStore((s) => s.barColorMode);
+	const setBarColorMode = useCalendarStore((s) => s.setBarColorMode);
+
+	const toggleBarColorMode = () => {
+		const next = barColorMode === 'project' ? 'priority' : 'project';
+		setBarColorMode(next);
+		plugin.settings.barColorMode = next;
+		void plugin.saveSettings();
+	};
 
 	const showButtonText = plugin.settings.showViewNavButtonText ?? true;
 	const startOnMonday = !!plugin.settings.startOnMonday;
@@ -533,6 +542,16 @@ export function ToolbarBar(): JSX.Element {
 					)}
 
 					<div className={ToolbarClasses.priority.priority3}>
+					<div className={ToolbarClasses.components.navButtons.group}>
+						<ToolbarBtn
+							icon="palette"
+							label={barColorMode === 'project'
+								? 'Kolory pasków: Projekt (kliknij, aby przełączyć na Priorytet)'
+								: 'Kolory pasków: Priorytet (kliknij, aby przełączyć na Projekt)'}
+							onClick={toggleBarColorMode}
+							extra={barColorMode === 'project' ? 'is-active' : undefined}
+						/>
+					</div>
 					<div className={ToolbarClasses.components.navButtons.group}>
 						<ToolbarBtn
 							icon="plus"

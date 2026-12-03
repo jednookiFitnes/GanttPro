@@ -43,12 +43,15 @@ interface CalendarStoreState {
 	taskViewGroupBy: 'none' | 'folder' | 'priority';
 	/** Panel boczny zadań (Sidebar) tryb grupowania (none, folder, priority) */
 	sidebarTaskGroupBy: 'none' | 'folder' | 'priority';
+	/** Tryb kolorowania pasków zadań (priorytet vs projekt) */
+	barColorMode: 'priority' | 'project';
 
 	setViewType: (type: CalendarViewType) => void;
 	setCurrentDate: (date: Date) => void;
 	setGanttGroupBy: (mode: 'none' | 'folder' | 'priority') => void;
 	setTaskViewGroupBy: (mode: 'none' | 'folder' | 'priority') => void;
 	setSidebarTaskGroupBy: (mode: 'none' | 'folder' | 'priority') => void;
+	setBarColorMode: (mode: 'priority' | 'project') => void;
 	/** 数据层 TaskStore 通知时调用（防抖已由 TaskStore 处理） */
 	notifyTasksUpdated: (tasks: GCTask[], filePath?: string) => void;
 	setTasks: (tasks: GCTask[]) => void;
@@ -145,12 +148,14 @@ export const useCalendarStore = create<CalendarStoreState>((set) => ({
 	ganttGroupBy: 'folder',
 	taskViewGroupBy: 'folder',
 	sidebarTaskGroupBy: 'folder',
+	barColorMode: 'priority',
 
 	setViewType: (type) => set({ viewType: type }),
 	setCurrentDate: (date) => set({ currentDate: new Date(date) }),
 	setGanttGroupBy: (mode) => set({ ganttGroupBy: mode }),
 	setTaskViewGroupBy: (mode) => set({ taskViewGroupBy: mode }),
 	setSidebarTaskGroupBy: (mode) => set({ sidebarTaskGroupBy: mode }),
+	setBarColorMode: (mode) => set({ barColorMode: mode }),
 	notifyTasksUpdated: (tasks, filePath) =>
 		set((s) => {
 			// 同一次 TaskStore 防抖冲刷会被主视图和侧栏两个订阅者各转发一次，

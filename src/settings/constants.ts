@@ -93,6 +93,8 @@ export const DEFAULT_SETTINGS: GanttCalendarSettings = {
 	monthViewShowTags: false,
 	monthViewShowPriority: false,
 	monthViewShowTicktick: false,
+	monthViewShowFolder: true,
+	barColorMode: 'priority',
 
 	// 侧边栏卡片显示控制
 	sidebarShowCheckbox: true,

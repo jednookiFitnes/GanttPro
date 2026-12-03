@@ -19,7 +19,7 @@ import { createTaskDragController } from './taskDragController';
 import { renderHeader } from './headerRenderer';
 import { renderCorner } from './cornerRenderer';
 import { renderGrid, renderTodayLine, renderGroupSummaryBracket } from './gridRenderer';
-import { groupGanttTasks, getPriorityInfo, getPriorityBarColor, type GanttGroupMode, type GanttDisplayRow } from '../../tasks/taskGrouper';
+import { groupGanttTasks, getPriorityInfo, getTaskBarColor, type GanttGroupMode, type GanttDisplayRow } from '../../tasks/taskGrouper';
 import { type IPluginContext, type GCTask, getTaskDateField } from '../../types';
 import { GanttClasses, setCssProps } from '../../utils/bem';
 import { TooltipManager, type MousePosition } from '../../utils/tooltipManager';
@@ -1539,11 +1539,13 @@ export class SvgGanttRenderer {
 			bar.setAttribute('height', '24');
 			bar.setAttribute('rx', '4');
 
-			// Określenie koloru paska zadania wg priorytetu
-			let fillColor = getPriorityBarColor(task.priority);
-			if (task.completed || task.progress === 100) {
-				fillColor = 'var(--gc-task-completed, #52c41a)';
-			}
+			// Określenie koloru paska zadania wg priorytetu lub projektu
+			const colorMode = this.plugin?.settings?.barColorMode || 'priority';
+			const fillColor = getTaskBarColor(
+				{ priority: task.priority, filePath: task.filePath, completed: task.completed || task.progress === 100 },
+				colorMode,
+				this.plugin?.settings?.projectsFolderPath
+			).bg;
 
 			bar.setAttribute('fill', fillColor);
 			bar.setAttribute('opacity', '0.85');
@@ -2024,13 +2026,14 @@ export class SvgGanttRenderer {
 			bar.setAttribute('width', String(barWidth));
 			bar.setAttribute('y', String(y));
 
-			// 更新颜色（根据完成状态及优先级）
+			// 更新颜色（根据完成状态及优先级/项目）
 			const isCompleted = task.completed || task.progress === 100;
-			if (isCompleted) {
-				bar.setAttribute('fill', 'var(--gc-task-completed, #52c41a)');
-			} else {
-				bar.setAttribute('fill', getPriorityBarColor(task.priority));
-			}
+			const colorMode = this.plugin?.settings?.barColorMode || 'priority';
+			bar.setAttribute('fill', getTaskBarColor(
+				{ priority: task.priority, filePath: task.filePath, completed: isCompleted },
+				colorMode,
+				this.plugin?.settings?.projectsFolderPath
+			).bg);
 			bar.classList.forEach(cls => {
 				if (cls.startsWith('priority-')) bar.classList.remove(cls);
 			});
@@ -2045,9 +2048,12 @@ export class SvgGanttRenderer {
 			const barDiv = barForeign.querySelector('.task-bar-drag') as HTMLElement;
 			if (barDiv) {
 				const isCompleted = task.completed || task.progress === 100;
-				const fillColor = isCompleted
-					? 'var(--gc-task-completed, #52c41a)'
-					: getPriorityBarColor(task.priority);
+				const colorMode = this.plugin?.settings?.barColorMode || 'priority';
+				const fillColor = getTaskBarColor(
+					{ priority: task.priority, filePath: task.filePath, completed: isCompleted },
+					colorMode,
+					this.plugin?.settings?.projectsFolderPath
+				).bg;
 				barDiv.style.backgroundColor = fillColor;
 				barDiv.className = `task-bar task-bar-drag priority-${(task.priority || 'normal').toLowerCase()}`;
 			}

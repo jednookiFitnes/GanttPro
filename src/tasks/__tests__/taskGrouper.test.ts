@@ -1,4 +1,4 @@
-import { extractProjectFolderName } from '../taskGrouper';
+import { extractProjectFolderName, getProjectBarColor, getTaskBarColor } from '../taskGrouper';
 
 describe('extractProjectFolderName', () => {
 	const defaultRoot = '11 - Notes - Trinitec Projekty';
@@ -27,5 +27,40 @@ describe('extractProjectFolderName', () => {
 		expect(extractProjectFolderName(undefined, defaultRoot)).toBe('Katalog główny');
 		expect(extractProjectFolderName('Bez przypisania', defaultRoot)).toBe('Bez przypisania');
 		expect(extractProjectFolderName('Katalog główny', defaultRoot)).toBe('Katalog główny');
+	});
+});
+
+describe('getProjectBarColor & getTaskBarColor', () => {
+	const defaultRoot = '11 - Notes - Trinitec Projekty';
+
+	it('zwraca deterministyczny kolor dla tego samego projektu niezależnie od podfolderu', () => {
+		const c1 = getProjectBarColor('11 - Notes - Trinitec Projekty/26-137 - HITACHI/Taski.md', defaultRoot);
+		const c2 = getProjectBarColor('11 - Notes - Trinitec Projekty/26-137 - HITACHI/Spotkania/notatka.md', defaultRoot);
+		expect(c1).toBe(c2);
+		expect(c1).toMatch(/^#[0-9a-f]{6}$/i);
+	});
+
+	it('zwraca neutralny kolor dla zadań bez projektu', () => {
+		expect(getProjectBarColor(undefined, defaultRoot)).toBe('#64748b');
+		expect(getProjectBarColor('notatka.md', defaultRoot)).toBe('#64748b');
+	});
+
+	it('przełącza kolorowanie między priority, project i stanem completed', () => {
+		const task = {
+			priority: 'medium',
+			filePath: '11 - Notes - Trinitec Projekty/26-137 - HITACHI/Taski.md',
+			completed: false,
+		};
+		const byPriority = getTaskBarColor(task, 'priority', defaultRoot);
+		expect(byPriority.bg).toContain('priority-medium-color');
+		expect(byPriority.text).toBe('#18181b');
+
+		const byProject = getTaskBarColor(task, 'project', defaultRoot);
+		expect(byProject.bg).toBe(getProjectBarColor(task.filePath, defaultRoot));
+		expect(byProject.text).toBe('#ffffff');
+
+		const completed = getTaskBarColor({ ...task, completed: true }, 'project', defaultRoot);
+		expect(completed.bg).toContain('gc-task-completed');
+		expect(completed.text).toBe('#ffffff');
 	});
 });

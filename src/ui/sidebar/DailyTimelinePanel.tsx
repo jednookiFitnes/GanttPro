@@ -23,7 +23,7 @@ import { TaskCard } from '../components/TaskCard';
 import { DropdownMenu, type DropdownMenuSection } from '../components/DropdownMenu';
 import { TagTreeFilter } from '../components/TagTreeFilter';
 import { DEFAULT_TASK_STATUSES, type TaskStatus } from '../../tasks/taskStatus';
-import { getPriorityBarColor } from '../../tasks/taskGrouper';
+import { getTaskBarColor } from '../../tasks/taskGrouper';
 
 type PriorityFilter = 'all' | 'highest' | 'high' | 'medium' | 'normal' | 'low' | 'lowest';
 
@@ -85,6 +85,7 @@ export function DailyTimelinePanel(): JSX.Element {
 	const app = useApp();
 	const tasks = useCalendarStore((s) => s.tasks);
 	const refreshTasks = useCalendarStore((s) => s.refreshTasks);
+	const barColorMode = useCalendarStore((s) => s.barColorMode);
 
 	/** 手动选定的日期；null = 跟随"今天"（默认态，时钟跨天后自动前进） */
 	const [pickedDate, setPickedDate] = useState<Date | null>(null);
@@ -527,13 +528,14 @@ export function DailyTimelinePanel(): JSX.Element {
 							<div className="gc-timeline-agenda__timeline-list">
 								{agendaItems.map(({ block, seg }) => {
 									const timeRange = `${formatMinutes(seg.startMin)} – ${formatMinutes(seg.endMin)}`;
-									const priorityColor = block.task.completed
-										? 'var(--gc-task-completed, #52c41a)'
-										: getPriorityBarColor(block.task.priority);
+									const priorityColor = getTaskBarColor(block.task, barColorMode, plugin.settings.projectsFolderPath).bg;
+									const priorityCls = barColorMode === 'priority'
+										? `priority-${(block.task.priority || 'normal').toLowerCase()}`
+										: 'color-mode-project';
 									return (
 										<div
 											key={`${block.task.filePath}:${block.task.lineNumber}`}
-											className={`gc-timeline-agenda__row priority-${(block.task.priority || 'normal').toLowerCase()}${block.task.completed ? ' is-completed' : ''}`}
+											className={`gc-timeline-agenda__row ${priorityCls}${block.task.completed ? ' is-completed' : ''}`}
 											style={{ '--priority-bar-color': priorityColor } as CSSProperties}
 										>
 											<div className="gc-timeline-agenda__time-col">

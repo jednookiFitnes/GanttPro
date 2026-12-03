@@ -289,6 +289,27 @@ body.gc-is-phone .gc-month-view__task-more {
 	background-color: var(--background-primary-alt);
 }
 
+/* Kompaktowa etykieta projektu (pigułka folderu) w widoku miesięcznym */
+.gc-month-view__span-bar .gc-task-card--timeline .gc-task-card__folder,
+.gc-month-view__tasks .gc-task-card--timeline .gc-task-card__folder {
+	max-width: 110px;
+	font-size: 9px;
+	line-height: 1.1;
+	padding: 1px 4px;
+	gap: 3px;
+	border-radius: 3px;
+	flex-shrink: 0;
+}
+
+.gc-month-view__tasks .gc-task-card--timeline .gc-task-card__folder {
+	max-width: 85px;
+}
+
+.gc-month-view__span-bar .gc-task-card--timeline .gc-task-card__folder-icon,
+.gc-month-view__tasks .gc-task-card--timeline .gc-task-card__folder-icon {
+	font-size: 9px;
+}
+
 .gc-month-view__span-bar--continues-before {
 	border-top-left-radius: 0;
 	border-bottom-left-radius: 0;
