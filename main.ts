@@ -277,7 +277,7 @@ export default class GanttCalendarPlugin extends Plugin {
 	}
 
 	private registerUIElements(): void {
-		const ribbonIconEl = this.addRibbonIcon('goal', i18n.t('common.ribbonTooltip') || 'Gantt Calendar', () => {
+		const ribbonIconEl = this.addRibbonIcon('goal', 'Gantt Calendar', () => {
 			void this.activateView();
 		});
 		ribbonIconEl.addClass('gantt-calendar-ribbon');
