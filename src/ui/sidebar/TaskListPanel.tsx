@@ -375,7 +375,7 @@ export function TaskListPanel(): JSX.Element {
 
 	const groupedTasks = useMemo(() => {
 		if (sidebarTaskGroupBy === 'none') return [];
-		return groupTasks(sortedTasks, sidebarTaskGroupBy);
+		return groupTasks(sortedTasks, sidebarTaskGroupBy, plugin.settings?.projectsFolderPath);
 	}, [sortedTasks, sidebarTaskGroupBy]);
 
 	// 标签筛选菜单内容（共享 TagTreeFilter 组件）

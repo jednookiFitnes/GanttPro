@@ -236,7 +236,8 @@ export function extractProjectFolderName(filePath?: string, projectsFolderPath?:
 export function groupGanttTasks(
 	tasks: GanttChartTask[],
 	mode: GanttGroupMode,
-	collapsedGroups: Set<string>
+	collapsedGroups: Set<string>,
+	projectsFolderPath?: string
 ): GanttDisplayRow[] {
 	if (mode === 'none') {
 		return tasks.map((t) => ({ type: 'task', task: t }));
@@ -265,7 +266,13 @@ export function groupGanttTasks(
 	// Sortowanie grup
 	const groupKeys = Array.from(groupsMap.keys());
 	if (mode === 'folder') {
-		groupKeys.sort((a, b) => extractLastFolderName(a).localeCompare(extractLastFolderName(b), 'pl', { numeric: true }));
+		groupKeys.sort((a, b) =>
+			extractProjectFolderName(a, projectsFolderPath).localeCompare(
+				extractProjectFolderName(b, projectsFolderPath),
+				'pl',
+				{ numeric: true }
+			)
+		);
 	} else if (mode === 'priority') {
 		groupKeys.sort((a, b) => {
 			const orderA = PRIORITY_LABELS[a]?.order ?? 99;
@@ -296,7 +303,7 @@ export function groupGanttTasks(
 		let badgeColor: string | undefined;
 
 		if (mode === 'folder') {
-			title = extractLastFolderName(key);
+			title = extractProjectFolderName(key, projectsFolderPath);
 			icon = '📁';
 		} else if (mode === 'priority') {
 			const pInfo = getPriorityInfo(key);
@@ -352,7 +359,8 @@ export interface TaskGroupItem<T> {
  */
 export function groupTasks<T extends { filePath?: string; priority?: string }>(
 	tasks: T[],
-	mode: TaskGroupMode
+	mode: TaskGroupMode,
+	projectsFolderPath?: string
 ): TaskGroupItem<T>[] {
 	if (mode === 'none') {
 		return [];
@@ -380,7 +388,13 @@ export function groupTasks<T extends { filePath?: string; priority?: string }>(
 
 	const groupKeys = Array.from(groupsMap.keys());
 	if (mode === 'folder') {
-		groupKeys.sort((a, b) => extractLastFolderName(a).localeCompare(extractLastFolderName(b), 'pl', { numeric: true }));
+		groupKeys.sort((a, b) =>
+			extractProjectFolderName(a, projectsFolderPath).localeCompare(
+				extractProjectFolderName(b, projectsFolderPath),
+				'pl',
+				{ numeric: true }
+			)
+		);
 	} else if (mode === 'priority') {
 		groupKeys.sort((a, b) => {
 			const orderA = PRIORITY_LABELS[a]?.order ?? 99;
@@ -397,7 +411,7 @@ export function groupTasks<T extends { filePath?: string; priority?: string }>(
 		let badgeColor: string | undefined;
 
 		if (mode === 'folder') {
-			title = extractLastFolderName(key);
+			title = extractProjectFolderName(key, projectsFolderPath);
 			icon = '📁';
 		} else if (mode === 'priority') {
 			const pInfo = getPriorityInfo(key);
