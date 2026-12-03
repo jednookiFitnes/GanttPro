@@ -543,6 +543,10 @@
 	margin-bottom: 2px;
 }
 
+.gc-task-card__folder-row {
+	display: contents;
+}
+
 .gc-task-card--month {
 	padding: 4px 6px;
 	font-size: var(--gc-font-xxs);
@@ -552,6 +556,12 @@
 }
 
 /* 月视图小屏幕 - 限制标签显示 */
+.gc-task-card--month .gc-task-card__folder-row {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+}
+
 .gc-task-card--month .gc-task-card__tags {
 	max-width: 100%;
 	overflow: hidden;

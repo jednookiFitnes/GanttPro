@@ -329,7 +329,7 @@ export const TaskCard = memo(function TaskCard({ task, config, targetDate, onCli
 			}}
 			onMouseLeave={() => tooltip.hide()}
 			onContextMenu={() => tooltip.cancel()}>
-			{folder}
+			{folder ? <div className="gc-task-card__folder-row">{folder}</div> : null}
 			{config.showCheckbox ? (
 				<input
 					type="checkbox"
