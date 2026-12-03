@@ -270,14 +270,14 @@ export default class GanttCalendarPlugin extends Plugin {
 					await this.loadLastSyncTime();
 				}).catch(error => {
 					Logger.error('Main', 'Failed to initialize task cache:', error);
-					new Notice('任务缓存初始化失败');
+					new Notice('Błąd inicjalizacji pamięci podręcznej zadań');
 				});
 			}, 0);
 		});
 	}
 
 	private registerUIElements(): void {
-		const ribbonIconEl = this.addRibbonIcon('goal', '\u7518\u7279\u65E5\u5386', () => {
+		const ribbonIconEl = this.addRibbonIcon('goal', i18n.t('common.ribbonTooltip') || 'Gantt Calendar', () => {
 			void this.activateView();
 		});
 		ribbonIconEl.addClass('gantt-calendar-ribbon');
